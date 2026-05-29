@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pelayanan Permintaan Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─── */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F7F5F0;--card:#FFFFFF;--border:#E2DDD5;--border2:#C8C2B8;
+  --text1:#1A1814;--text2:#6B6660;--text3:#9E9990;
+  --accent:#1B4332;--accent2:#40916C;--accent3:#D8F3DC;
+  --warn:#92400E;--warn-bg:#FEF3C7;--danger:#991B1B;--danger-bg:#FEE2E2;
+  --info:#1E3A5F;--info-bg:#DBEAFE;--radius:10px;--radius2:16px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text1);min-height:100vh}
+.mono{font-family:'DM Mono',monospace}
+
+/* ─── NAV ─── */
+.nav{background:var(--accent);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.nav-brand{color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.nav-tabs{display:flex;gap:2px}
+.nav-tab{background:none;border:none;color:rgba(255,255,255,.6);font-family:inherit;font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;cursor:pointer;transition:.2s}
+.nav-tab:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-tab.active{background:rgba(255,255,255,.2);color:#fff}
+
+/* ─── HERO ─── */
+.hero{background:var(--accent);padding:3rem 2rem 4rem;text-align:center;color:#fff}
+.hero h1{font-size:28px;font-weight:700;margin-bottom:.5rem;letter-spacing:-.5px}
+.hero p{opacity:.7;font-size:14px;max-width:460px;margin:0 auto}
+
+/* ─── MAIN ─── */
+.main{max-width:900px;margin:0 auto;padding:2rem 1rem 4rem}
+
+/* ─── STEP BAR ─── */
+.step-bar{display:flex;align-items:center;margin-bottom:2.5rem}
+.step-wrap{display:flex;flex-direction:column;align-items:center}
+.step-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;transition:.3s;border:2px solid var(--border2);background:var(--card);color:var(--text3)}
+.step-dot.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.step-dot.done{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.step-label{font-size:11px;color:var(--text3);margin-top:4px;white-space:nowrap}
+.step-conn{flex:1;height:2px;background:var(--border);transition:.3s;margin:0 4px 16px}
+.step-conn.done{background:var(--accent2)}
+
+/* ─── CARDS ─── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:1.75rem;margin-bottom:1.5rem}
+.card-title{font-size:16px;font-weight:600;margin-bottom:.25rem;display:flex;align-items:center;gap:8px}
+.card-title svg{width:18px;height:18px;stroke:var(--accent2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem}
+
+/* ─── FORM ─── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);font-family:inherit;font-size:14px;background:var(--bg);color:var(--text1);transition:.2s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent2);background:#fff;box-shadow:0 0 0 3px rgba(64,145,108,.1)}
+.field textarea{resize:vertical;min-height:90px}
+.full{grid-column:1/-1}
+
+/* ─── RADIO ─── */
+.radio-group{display:flex;gap:.75rem;flex-wrap:wrap}
+.radio-opt{flex:1;min-width:120px;border:1.5px solid var(--border2);border-radius:var(--radius);padding:.75rem 1rem;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+.radio-opt:hover{border-color:var(--accent2);background:var(--accent3)}
+.radio-opt.sel{border-color:var(--accent);background:var(--accent3);color:var(--accent)}
+.radio-opt .ico{font-size:20px;color:var(--text3)}
+.radio-opt.sel .ico{color:var(--accent)}
+
+/* ─── UPLOAD ─── */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius);padding:2rem;text-align:center;cursor:pointer;transition:.2s;background:var(--bg)}
+.upload-zone:hover{border-color:var(--accent2);background:var(--accent3)}
+.upload-zone p{font-size:13px;color:var(--text2);margin-top:.5rem}
+.upload-zone span{font-size:11px;color:var(--text3)}
+.file-preview{display:flex;align-items:center;gap:10px;padding:.75rem;background:var(--accent3);border-radius:var(--radius);margin-top:.75rem;font-size:13px;color:var(--accent)}
+
+/* ─── STARS ─── */
+.stars{display:flex;gap:4px;margin:.25rem 0}
+.star{font-size:26px;cursor:pointer;color:var(--border2);transition:.15s;line-height:1}
+.star.on{color:#F59E0B}
+
+/* ─── BUTTONS ─── */
+.btn{padding:10px 20px;border-radius:var(--radius);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:none;border:1.5px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--accent2);color:var(--accent)}
+.btn-row{display:flex;justify-content:space-between;margin-top:1.5rem}
+
+/* ─── BADGE ─── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.b-pending{background:#FEF3C7;color:#92400E}
+.b-review{background:#DBEAFE;color:#1E3A5F}
+.b-approved{background:#D1FAE5;color:#065F46}
+.b-cancelled{background:#FEE2E2;color:#991B1B}
+.b-done{background:var(--accent3);color:var(--accent)}
+.b-commercial{background:#EDE9FE;color:#4C1D95}
+.b-student{background:#DBEAFE;color:#1E3A5F}
+
+/* ─── TABLE ─── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 12px;border-bottom:2px solid var(--border);color:var(--text2);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text1);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+
+/* ─── TRACKER ─── */
+.tracker{display:flex;flex-direction:column}
+.trk-item{display:flex;gap:14px;position:relative;padding-bottom:1.5rem}
+.trk-item:last-child{padding-bottom:0}
+.trk-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.trk-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid var(--border2);background:var(--card);color:var(--text3)}
+.trk-dot.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.trk-dot.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.trk-dot.cancel{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+.trk-line{width:2px;flex:1;background:var(--border);margin:3px 0;min-height:16px}
+.trk-line.done{background:var(--accent2)}
+.trk-info h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.trk-info p{font-size:12px;color:var(--text2)}
+
+/* ─── METRICS ─── */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;margin-bottom:1.5rem}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:1.25rem;text-align:center}
+.metric-num{font-size:28px;font-weight:700;color:var(--accent);font-family:'DM Mono',monospace}
+.metric-label{font-size:11px;color:var(--text2);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+
+/* ─── ALERT ─── */
+.alert{padding:.875rem 1rem;border-radius:var(--radius);display:flex;gap:10px;font-size:13px;margin-bottom:1rem}
+.alert-info{background:var(--info-bg);color:var(--info)}
+.alert-warn{background:var(--warn-bg);color:var(--warn)}
+.alert-success{background:var(--accent3);color:var(--accent)}
+
+/* ─── SUCCESS ─── */
+.success-box{text-align:center;padding:3rem 1.5rem}
+.success-icon{width:72px;height:72px;background:var(--accent3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:36px;color:var(--accent)}
+.success-id{font-family:'DM Mono',monospace;font-size:20px;color:var(--accent);background:var(--accent3);padding:.5rem 1.5rem;border-radius:var(--radius);display:inline-block;margin:.75rem 0}
+
+/* ─── VIEW TABS ─── */
+.vtabs{display:flex;gap:4px;background:var(--border);border-radius:var(--radius);padding:3px;margin-bottom:1.5rem}
+.vtab{flex:1;padding:7px;border:none;border-radius:7px;background:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--text2);transition:.2s}
+.vtab.active{background:var(--card);color:var(--text1)}
+
+/* ─── SEARCH ─── */
+.search-row{display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.search-row input,.search-row select{padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);font-family:inherit;font-size:13px;background:var(--card);outline:none;color:var(--text1)}
+.search-row input{flex:1;min-width:180px}
+
+/* ─── BAR RATING ─── */
+.rbar-wrap{margin-bottom:1.25rem}
+.rbar-header{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
+.rbar-track{background:var(--border);border-radius:100px;height:8px;overflow:hidden}
+.rbar-fill{height:100%;border-radius:100px;transition:width .6s}
+
+/* ─── SPINNER ─── */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── LOADING OVERLAY ─── */
+.loading{text-align:center;padding:3rem;color:var(--text3);font-size:14px}
+
+/* ─── CONFIG BOX ─── */
+.config-box{background:var(--warn-bg);border:1px solid #FDE68A;border-radius:var(--radius2);padding:1.25rem 1.5rem;margin-bottom:1.5rem}
+.config-box h3{font-size:14px;font-weight:700;color:var(--warn);margin-bottom:.5rem}
+.config-box p{font-size:13px;color:var(--warn);line-height:1.6}
+.config-box input{width:100%;padding:9px 12px;border:1px solid #F59E0B;border-radius:var(--radius);font-family:'DM Mono',monospace;font-size:13px;background:#fff;margin-top:.75rem;outline:none;color:var(--text1)}
+
+/* ─── PAGE ─── */
+.page{display:none}
+.page.active{display:block}
+
+@media(max-width:600px){
+  .form-grid{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr 1fr}
+  .nav-tabs{display:none}
+  .hero h1{font-size:22px}
+  .hero{padding:2rem 1rem 3rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     KONFIGURASI — GANTI DENGAN URL APPS SCRIPT ANDA
+     ══════════════════════════════════════════════════ -->
+<script>
+// ⚠️ GANTI URL INI DENGAN URL DARI GOOGLE APPS SCRIPT ANDA
+// Setelah deploy Apps Script, copy URL Web App dan paste di sini
+const SCRIPT_URL = '';  // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+
+// ID Spreadsheet (sudah diisi)
+const SHEET_ID = '1rIpyQ3LVBr45UCrirao5zs-aRCRbN97W6YAXcswGL0M';
+</script>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+    DataPelayanan
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('form')">Ajukan Permintaan</button>
+    <button class="nav-tab" onclick="showPage('tracking')">Cek Status</button>
+    <button class="nav-tab" onclick="showPage('arsip')">Arsip &amp; Dashboard</button>
+  </div>
+</nav>
+
+<!-- ════════════════ FORM PAGE ════════════════ -->
+<div id="page-form" class="page active">
+  <div class="hero">
+    <h1>Pelayanan Permintaan Data</h1>
+    <p>Ajukan permintaan data secara online. Proses cepat, transparan, dan dapat dipantau.</p>
+  </div>
+  <div class="main">
+
+    <!-- Config Warning -->
+    <div id="configWarn" class="config-box" style="display:none">
+      <h3>⚠️ Konfigurasi Diperlukan</h3>
+      <p>Masukkan URL Google Apps Script Anda untuk mengaktifkan penyimpanan data ke Google Sheets.</p>
+      <input type="text" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" oninput="saveScriptUrl(this.value)">
+    </div>
+
+    <!-- Step Bar -->
+    <div class="step-bar">
+      <div class="step-wrap"><div class="step-dot active" id="sd1">1</div><div class="step-label">Data Diri</div></div>
+      <div class="step-conn" id="sc1"></div>
+      <div class="step-wrap"><div class="step-dot" id="sd2">2</div><div class="step-label">Kebutuhan</div></div>
+      <div class="step-conn" id="sc2"></div>
+      <div class="step-wrap"><div class="step-dot" id="sd3">3</div><div class="step-label">Pembayaran</div></div>
+      <div class="step-conn" id="sc3"></div>
+      <div class="step-wrap"><div class="step-dot" id="sd4">4</div><div class="step-label">Kepuasan</div></div>
+    </div>
+
+    <!-- STEP 1: Data Diri -->
+    <div id="step1">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7"/></svg>
+          Data Diri Pemohon
+        </div>
+        <div class="card-sub">Isi informasi diri Anda dengan lengkap dan benar.</div>
+        <div class="form-grid">
+          <div class="field"><label>Nama Lengkap *</label><input id="f_nama" placeholder="Nama sesuai KTP"></div>
+          <div class="field"><label>NIK / NIM / NIP</label><input id="f_nik" placeholder="Nomor identitas"></div>
+          <div class="field"><label>Instansi / Universitas</label><input id="f_instansi" placeholder="Nama lembaga"></div>
+          <div class="field"><label>Jabatan / Program Studi</label><input id="f_jabatan" placeholder="Jabatan atau prodi"></div>
+          <div class="field"><label>Email *</label><input type="email" id="f_email" placeholder="email@contoh.com"></div>
+          <div class="field"><label>No. Telepon / WA *</label><input type="tel" id="f_telp" placeholder="08xx-xxxx-xxxx"></div>
+          <div class="field full"><label>Alamat Lengkap</label><textarea id="f_alamat" placeholder="Jalan, kota, provinsi, kode pos"></textarea></div>
+        </div>
+        <div class="field" style="margin-top:1rem">
+          <label>Kategori Pemohon *</label>
+          <div class="radio-group" id="rg_kategori">
+            <div class="radio-opt" onclick="selOpt('rg_kategori',this,'Pelajar/Mahasiswa')"><span class="ico">🎓</span>Pelajar / Mahasiswa</div>
+            <div class="radio-opt" onclick="selOpt('rg_kategori',this,'Peneliti/Akademisi')"><span class="ico">🔬</span>Peneliti / Akademisi</div>
+            <div class="radio-opt" onclick="selOpt('rg_kategori',this,'Komersial')"><span class="ico">🏪</span>Komersial / Bisnis</div>
+            <div class="radio-opt" onclick="selOpt('rg_kategori',this,'Pemerintah')"><span class="ico">🏛️</span>Instansi Pemerintah</div>
+          </div>
+        </div>
+        <div class="btn-row"><span></span><button class="btn btn-primary" onclick="goStep(2)">Lanjut →</button></div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Kebutuhan Data -->
+    <div id="step2" style="display:none">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Kebutuhan Data
+        </div>
+        <div class="card-sub">Jelaskan data yang dibutuhkan secara spesifik.</div>
+        <div class="form-grid">
+          <div class="field"><label>Jenis Data *</label>
+            <select id="f_jenisdata"><option value="">-- Pilih jenis data --</option><option>Data Statistik</option><option>Data Geospasial / Peta</option><option>Data Kependudukan</option><option>Data Ekonomi & Keuangan</option><option>Data Kesehatan</option><option>Data Pendidikan</option><option>Data Pertanian & Perkebunan</option><option>Lainnya</option></select>
+          </div>
+          <div class="field"><label>Periode / Rentang Waktu</label><input id="f_periode" placeholder="Cth: 2020–2024"></div>
+          <div class="field"><label>Cakupan Wilayah</label><input id="f_wilayah" placeholder="Cth: Kab. Deli Serdang"></div>
+          <div class="field"><label>Format Data</label>
+            <select id="f_format"><option value="">-- Pilih format --</option><option>Excel (.xlsx)</option><option>CSV</option><option>PDF / Laporan</option><option>Shapefile / GeoJSON</option><option>Database (SQL)</option><option>Lainnya</option></select>
+          </div>
+          <div class="field full"><label>Deskripsi Kebutuhan *</label><textarea id="f_deskripsi" placeholder="Jelaskan variabel, indikator, atau informasi spesifik yang dibutuhkan..."></textarea></div>
+          <div class="field full"><label>Tujuan Penggunaan *</label><textarea id="f_tujuan" placeholder="Untuk keperluan apa data ini digunakan?"></textarea></div>
+        </div>
+        <div class="field" style="margin-top:1rem">
+          <label>Tipe Keperluan *</label>
+          <div class="radio-group" id="rg_keperluan">
+            <div class="radio-opt" onclick="selOpt('rg_keperluan',this,'Non-Komersial')"><span class="ico">📚</span>Non-Komersial (Pelajar/Riset)</div>
+            <div class="radio-opt" onclick="selOpt('rg_keperluan',this,'Komersial')"><span class="ico">💼</span>Komersial (Bisnis/Perusahaan)</div>
+          </div>
+        </div>
+        <div id="tarifInfo" style="display:none;margin-top:.75rem" class="alert alert-info"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="goStep(1)">← Kembali</button>
+          <button class="btn btn-primary" onclick="goStep(3)">Lanjut →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Pembayaran -->
+    <div id="step3" style="display:none">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Bukti Pembayaran
+        </div>
+        <div class="card-sub">Upload bukti pembayaran retribusi data sesuai ketentuan.</div>
+        <div class="alert alert-info">
+          <strong>Tarif:</strong>&nbsp; Non-Komersial: <strong>Rp 50.000</strong> &nbsp;|&nbsp; Komersial: <strong>Rp 250.000</strong><br>
+          Transfer ke BRI: <span class="mono">0012-0100-4567-89</span> a/n Dinas Pengelolaan Data
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>No. Referensi / Transfer</label><input id="f_noreff" placeholder="Cth: TRF20241201001"></div>
+          <div class="field"><label>Tanggal Pembayaran</label><input type="date" id="f_tglbayar"></div>
+          <div class="field"><label>Nominal (Rp)</label><input type="number" id="f_nominal" placeholder="50000 atau 250000"></div>
+          <div class="field"><label>Bank Pengirim</label><input id="f_bank" placeholder="Cth: BCA, Mandiri, BNI"></div>
+        </div>
+        <div class="field" style="margin-top:.5rem">
+          <label>Upload Bukti Transfer</label>
+          <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+            <svg viewBox="0 0 24 24" style="width:32px;height:32px;stroke:var(--text3);fill:none;stroke-width:1.5;margin:0 auto;display:block"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p>Klik untuk pilih file</p>
+            <span>JPG, PNG, atau PDF — maks. 5MB</span>
+          </div>
+          <input type="file" id="fileInput" accept="image/*,.pdf" style="display:none" onchange="handleFile(this)">
+          <div id="filePrev" style="display:none" class="file-preview">
+            ✅ <span id="fileName">file.jpg</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--accent2)">Terpilih</span>
+          </div>
+        </div>
+        <div class="field" style="margin-top:1rem"><label>Catatan</label><textarea id="f_catatan" placeholder="Informasi tambahan jika ada..."></textarea></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="goStep(2)">← Kembali</button>
+          <button class="btn btn-primary" onclick="goStep(4)">Lanjut →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Kepuasan -->
+    <div id="step4" style="display:none">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          Indeks Kepuasan Layanan
+        </div>
+        <div class="card-sub">Bantu kami meningkatkan layanan dengan penilaian Anda.</div>
+        <div style="display:grid;gap:1.25rem">
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:.25rem">Kemudahan Pengisian Formulir</label>
+            <div class="stars" id="s1"><span class="star" onclick="rate('s1',1)">★</span><span class="star" onclick="rate('s1',2)">★</span><span class="star" onclick="rate('s1',3)">★</span><span class="star" onclick="rate('s1',4)">★</span><span class="star" onclick="rate('s1',5)">★</span></div>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:.25rem">Kecepatan &amp; Ketanggapan Layanan</label>
+            <div class="stars" id="s2"><span class="star" onclick="rate('s2',1)">★</span><span class="star" onclick="rate('s2',2)">★</span><span class="star" onclick="rate('s2',3)">★</span><span class="star" onclick="rate('s2',4)">★</span><span class="star" onclick="rate('s2',5)">★</span></div>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:.25rem">Kejelasan Informasi &amp; Prosedur</label>
+            <div class="stars" id="s3"><span class="star" onclick="rate('s3',1)">★</span><span class="star" onclick="rate('s3',2)">★</span><span class="star" onclick="rate('s3',3)">★</span><span class="star" onclick="rate('s3',4)">★</span><span class="star" onclick="rate('s3',5)">★</span></div>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:.25rem">Kepuasan Keseluruhan</label>
+            <div class="stars" id="s4"><span class="star" onclick="rate('s4',1)">★</span><span class="star" onclick="rate('s4',2)">★</span><span class="star" onclick="rate('s4',3)">★</span><span class="star" onclick="rate('s4',4)">★</span><span class="star" onclick="rate('s4',5)">★</span></div>
+          </div>
+          <div class="field"><label>Saran / Masukan</label><textarea id="f_saran" placeholder="Tuliskan saran untuk perbaikan layanan..."></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="goStep(3)">← Kembali</button>
+          <button class="btn btn-primary" id="btnSubmit" onclick="submitForm()">✓ Kirim Permohonan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="stepSuccess" style="display:none">
+      <div class="card">
+        <div class="success-box">
+          <div class="success-icon">✓</div>
+          <h2 style="font-size:20px;font-weight:700;margin-bottom:.5rem">Permohonan Berhasil Dikirim!</h2>
+          <p style="color:var(--text2);font-size:14px">Nomor permohonan Anda:</p>
+          <div class="success-id" id="successId">PRD-2025-0001</div>
+          <p style="color:var(--text2);font-size:13px;max-width:380px;margin:.5rem auto 1.5rem">Simpan nomor ini untuk melacak status. Konfirmasi dikirim ke email Anda.</p>
+          <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="goTrack()">🔍 Lacak Status</button>
+            <button class="btn btn-ghost" onclick="resetForm()">+ Ajukan Baru</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ TRACKING PAGE ════════════════ -->
+<div id="page-tracking" class="page">
+  <div class="hero">
+    <h1>Lacak Status Permohonan</h1>
+    <p>Masukkan nomor permohonan untuk melihat perkembangan proses.</p>
+  </div>
+  <div class="main">
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--accent2);fill:none;stroke-width:2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Cari Permohonan
+      </div>
+      <div style="display:flex;gap:.75rem;align-items:flex-end">
+        <div class="field" style="flex:1"><label>Nomor Permohonan</label>
+          <input id="trackId" placeholder="Contoh: PRD-2025-0001" onkeydown="if(event.key==='Enter')doTrack()">
+        </div>
+        <button class="btn btn-primary" onclick="doTrack()" id="btnTrack">Cari</button>
+      </div>
+    </div>
+    <div id="trackResult" style="display:none">
+      <div class="card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--text3);margin-bottom:2px" id="tr-id"></div>
+            <div style="font-size:16px;font-weight:700;margin-bottom:4px" id="tr-nama"></div>
+            <div style="font-size:13px;color:var(--text2)" id="tr-jenis"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <span class="badge" id="tr-badge-status"></span>
+            <span class="badge" id="tr-badge-keperluan"></span>
+          </div>
+        </div>
+        <div class="tracker" id="trackerEl"></div>
+        <div id="tr-catatan" style="display:none;margin-top:1rem" class="alert alert-warn"></div>
+      </div>
+    </div>
+    <div id="trackNotFound" style="display:none" class="card">
+      <div style="text-align:center;padding:2rem;color:var(--text3)">
+        <div style="font-size:36px;margin-bottom:.5rem">🔍</div>
+        <p>Nomor permohonan tidak ditemukan.</p>
+      </div>
+    </div>
+    <div id="trackLoading" style="display:none" class="loading">Mencari data...</div>
+  </div>
+</div>
+
+<!-- ════════════════ ARSIP PAGE ════════════════ -->
+<div id="page-arsip" class="page">
+  <div class="hero">
+    <h1>Arsip &amp; Dashboard</h1>
+    <p>Ringkasan seluruh permohonan data dan indeks kepuasan layanan.</p>
+  </div>
+  <div class="main">
+    <div id="arsipLoading" class="loading">Memuat data dari Google Sheets...</div>
+    <div id="arsipContent" style="display:none">
+      <div id="metricsEl" class="metrics"></div>
+      <div class="vtabs">
+        <button class="vtab active" onclick="switchTab('list')">Daftar Permohonan</button>
+        <button class="vtab" onclick="switchTab('kepuasan')">Indeks Kepuasan</button>
+      </div>
+      <div id="tab-list">
+        <div class="search-row">
+          <input type="text" id="srchQ" placeholder="Cari nama, jenis, nomor..." oninput="applyFilter()">
+          <select id="srchStatus" onchange="applyFilter()">
+            <option value="">Semua Status</option>
+            <option>Menunggu Verifikasi</option><option>Diproses</option>
+            <option>Disetujui</option><option>Dibatalkan</option><option>Selesai</option>
+          </select>
+          <select id="srchKeperluan" onchange="applyFilter()">
+            <option value="">Semua Tipe</option>
+            <option>Komersial</option><option>Non-Komersial</option>
+          </select>
+          <button class="btn btn-ghost" onclick="loadArsip()" style="white-space:nowrap">↻ Refresh</button>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="tbl-wrap">
+            <table><thead><tr>
+              <th>No. Permohonan</th><th>Nama</th><th>Jenis Data</th>
+              <th>Tipe</th><th>Tanggal</th><th>Status</th><th>Aksi</th>
+            </tr></thead>
+            <tbody id="tblBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div id="tab-kepuasan" style="display:none">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+            <h3 style="font-size:15px;font-weight:700">Rata-rata Indeks Kepuasan</h3>
+            <span style="font-size:13px;color:var(--text2)">Total: <strong id="totalResp">0</strong> responden</span>
+          </div>
+          <div id="kepuasanBars"></div>
+          <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)">
+            <h4 style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:1rem">Saran Terbaru</h4>
+            <div id="saranList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="arsipError" style="display:none" class="card">
+      <div style="text-align:center;padding:2rem">
+        <div style="font-size:36px;margin-bottom:.5rem">⚠️</div>
+        <p style="color:var(--text2);font-size:14px" id="arsipErrMsg">Gagal memuat data. Pastikan URL Apps Script sudah dikonfigurasi.</p>
+        <button class="btn btn-ghost" style="margin-top:1rem" onclick="loadArsip()">Coba Lagi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────
+let selVals = {kategori:'', keperluan:''};
+let ratings  = {s1:0, s2:0, s3:0, s4:0};
+let lastId   = '';
+let allData  = [];
+let statsData = {};
+let fileData  = null;
+
+// Cek & muat URL yang tersimpan
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('script_url');
+  if (saved && !SCRIPT_URL) {
+    window._scriptUrl = saved;
+  } else {
+    window._scriptUrl = SCRIPT_URL;
+  }
+  if (!window._scriptUrl) {
+    document.getElementById('configWarn').style.display = 'block';
+  }
+});
+
+function getScriptUrl() {
+  return window._scriptUrl || SCRIPT_URL || localStorage.getItem('script_url') || '';
+}
+
+function saveScriptUrl(v) {
+  window._scriptUrl = v.trim();
+  localStorage.setItem('script_url', v.trim());
+}
+
+// ─── NAV ─────────────────────────────────────────────
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  const idx = ['form','tracking','arsip'].indexOf(p);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  if (p === 'arsip') loadArsip();
+}
+
+// ─── STEP BAR ─────────────────────────────────────────
+let currentStep = 1;
+
+function goStep(n) {
+  if (n > currentStep && !validate(currentStep)) return;
+  document.getElementById('step' + currentStep).style.display = 'none';
+  currentStep = n;
+  if (n <= 4) document.getElementById('step' + n).style.display = 'block';
+  updateBar();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function updateBar() {
+  for (let i = 1; i <= 4; i++) {
+    const d = document.getElementById('sd' + i);
+    d.className = 'step-dot';
+    if (i < currentStep) { d.classList.add('done'); d.textContent = '✓'; }
+    else if (i === currentStep) { d.classList.add('active'); d.textContent = i; }
+    else d.textContent = i;
+    if (i < 4) {
+      const c = document.getElementById('sc' + i);
+      c.className = 'step-conn' + (i < currentStep ? ' done' : '');
+    }
+  }
+}
+
+function validate(s) {
+  if (s === 1) {
+    if (!v('f_nama'))     { alert('Nama lengkap wajib diisi.'); return false; }
+    if (!v('f_email'))    { alert('Email wajib diisi.'); return false; }
+    if (!v('f_telp'))     { alert('No. telepon wajib diisi.'); return false; }
+    if (!selVals.kategori){ alert('Pilih kategori pemohon.'); return false; }
+  }
+  if (s === 2) {
+    if (!document.getElementById('f_jenisdata').value) { alert('Pilih jenis data.'); return false; }
+    if (!v('f_deskripsi')) { alert('Deskripsi kebutuhan wajib diisi.'); return false; }
+    if (!v('f_tujuan'))    { alert('Tujuan penggunaan wajib diisi.'); return false; }
+    if (!selVals.keperluan){ alert('Pilih tipe keperluan.'); return false; }
+  }
+  return true;
+}
+
+function v(id) { return document.getElementById(id).value.trim(); }
+
+// ─── RADIO ────────────────────────────────────────────
+function selOpt(groupId, el, val) {
+  document.getElementById(groupId).querySelectorAll('.radio-opt').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  if (groupId === 'rg_kategori') selVals.kategori = val;
+  if (groupId === 'rg_keperluan') {
+    selVals.keperluan = val;
+    const info = document.getElementById('tarifInfo');
+    info.style.display = 'flex';
+    info.textContent = val === 'Komersial'
+      ? 'Tarif komersial: Rp 250.000. Wajib dilampirkan surat permohonan resmi perusahaan.'
+      : 'Tarif non-komersial: Rp 50.000. Sertakan surat pengantar dari institusi/kampus.';
+  }
+}
+
+// ─── FILE UPLOAD ──────────────────────────────────────
+function handleFile(input) {
+  const f = input.files[0];
+  if (!f) return;
+  document.getElementById('fileName').textContent = f.name;
+  document.getElementById('filePrev').style.display = 'flex';
+  // Baca sebagai base64 (opsional, untuk pengembangan lanjut)
+  const reader = new FileReader();
+  reader.onload = e => { fileData = e.target.result.split(',')[1]; };
+  reader.readAsDataURL(f);
+}
+
+// ─── STARS ────────────────────────────────────────────
+function rate(id, n) {
+  ratings[id] = n;
+  document.getElementById(id).querySelectorAll('.star').forEach((s, i) => {
+    s.classList.toggle('on', i < n);
+  });
+}
+
+// ─── SUBMIT ───────────────────────────────────────────
+async function submitForm() {
+  const url = getScriptUrl();
+  if (!url) {
+    alert('URL Apps Script belum dikonfigurasi. Isi dulu di kotak konfigurasi di atas.');
+    return;
+  }
+
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Mengirim...';
+
+  const payload = {
+    action    : 'submitPermohonan',
+    nama      : v('f_nama'),  nik: v('f_nik'),
+    instansi  : v('f_instansi'), jabatan: v('f_jabatan'),
+    email     : v('f_email'), telp: v('f_telp'),
+    alamat    : v('f_alamat'), kategori: selVals.kategori,
+    jenisData : document.getElementById('f_jenisdata').value,
+    periode   : v('f_periode'), wilayah: v('f_wilayah'),
+    format    : document.getElementById('f_format').value,
+    deskripsi : v('f_deskripsi'), tujuan: v('f_tujuan'),
+    keperluan : selVals.keperluan,
+    noReff    : v('f_noreff'), tglBayar: v('f_tglbayar'),
+    nominal   : v('f_nominal'), bank: v('f_bank'),
+    fileBukti : fileData ? '(terlampir)' : '(tidak diunggah)',
+  };
+
+  try {
+    const res  = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      lastId = data.id;
+      // Simpan kepuasan
+      await fetch(url, { method: 'POST', body: JSON.stringify({
+        action: 'submitKepuasan',
+        id: data.id, nama: v('f_nama'),
+        r1: ratings.s1, r2: ratings.s2, r3: ratings.s3, r4: ratings.s4,
+        saran: v('f_saran'),
+      })});
+      document.getElementById('successId').textContent = data.id;
+      document.getElementById('step4').style.display = 'none';
+      document.getElementById('stepSuccess').style.display = 'block';
+    } else {
+      alert('Gagal: ' + (data.message || 'Terjadi kesalahan'));
+    }
+  } catch (e) {
+    alert('Gagal terhubung ke server. Periksa URL Apps Script Anda.\n\n' + e.message);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '✓ Kirim Permohonan';
+}
+
+function goTrack() {
+  showPage('tracking');
+  document.getElementById('trackId').value = lastId;
+  doTrack();
+}
+
+function resetForm() {
+  currentStep = 1;
+  ['step2','step3','step4','stepSuccess'].forEach(s => { document.getElementById(s).style.display = 'none'; });
+  document.getElementById('step1').style.display = 'block';
+  updateBar();
+  selVals = {kategori:'', keperluan:''};
+  ratings = {s1:0, s2:0, s3:0, s4:0};
+  fileData = null;
+  document.querySelectorAll('.radio-opt').forEach(x => x.classList.remove('sel'));
+  document.querySelectorAll('.star').forEach(x => x.classList.remove('on'));
+  document.getElementById('tarifInfo').style.display = 'none';
+}
+
+// ─── TRACKING ─────────────────────────────────────────
+async function doTrack() {
+  const id  = document.getElementById('trackId').value.trim().toUpperCase();
+  if (!id) return;
+
+  const url = getScriptUrl();
+  document.getElementById('trackResult').style.display = 'none';
+  document.getElementById('trackNotFound').style.display = 'none';
+  document.getElementById('trackLoading').style.display = 'block';
+
+  const btnT = document.getElementById('btnTrack');
+  btnT.disabled = true;
+
+  try {
+    let data;
+    if (url) {
+      const res  = await fetch(url + '?action=getById&id=' + encodeURIComponent(id));
+      data = await res.json();
+    } else {
+      // fallback sample
+      const sample = getSampleById(id);
+      data = sample ? { status: 'ok', data: sample } : { status: 'notfound' };
+    }
+
+    document.getElementById('trackLoading').style.display = 'none';
+
+    if (data.status === 'notfound' || !data.data) {
+      document.getElementById('trackNotFound').style.display = 'block';
+    } else {
+      const d = data.data;
+      document.getElementById('tr-id').textContent = d.id;
+      document.getElementById('tr-nama').textContent = d.nama + ' — ' + (d.instansi || '');
+      document.getElementById('tr-jenis').textContent = d.jenis || '';
+      const sb = document.getElementById('tr-badge-status');
+      sb.textContent = d.status;
+      sb.className   = 'badge ' + statusClass(d.status);
+      const kb = document.getElementById('tr-badge-keperluan');
+      kb.textContent = d.keperluan || '';
+      kb.className   = 'badge ' + (d.keperluan === 'Komersial' ? 'b-commercial' : 'b-student');
+      buildTracker(d.status, d.catatan);
+      document.getElementById('trackResult').style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('trackLoading').style.display = 'none';
+    document.getElementById('arsipErrMsg').textContent = 'Gagal: ' + e.message;
+    document.getElementById('trackNotFound').style.display = 'block';
+  }
+
+  btnT.disabled = false;
+}
+
+const FLOW = {
+  'Menunggu Verifikasi': [
+    {l:'Permohonan Masuk',d:'Diterima oleh sistem',done:true},
+    {l:'Verifikasi Dokumen',d:'Sedang menunggu verifikasi petugas',active:true},
+    {l:'Proses Pengolahan',d:'Belum dimulai'},
+    {l:'Persetujuan',d:'Menunggu verifikasi'},
+    {l:'Selesai',d:'Belum selesai'},
+  ],
+  'Diproses': [
+    {l:'Permohonan Masuk',d:'Diterima',done:true},
+    {l:'Verifikasi Dokumen',d:'Terverifikasi',done:true},
+    {l:'Proses Pengolahan',d:'Data sedang diolah tim',active:true},
+    {l:'Persetujuan',d:'Menunggu pengolahan'},
+    {l:'Selesai',d:'Sedang berjalan'},
+  ],
+  'Disetujui': [
+    {l:'Permohonan Masuk',d:'Diterima',done:true},
+    {l:'Verifikasi Dokumen',d:'Terverifikasi',done:true},
+    {l:'Proses Pengolahan',d:'Selesai',done:true},
+    {l:'Persetujuan',d:'Data disetujui untuk diberikan',active:true},
+    {l:'Selesai',d:'Menunggu pengiriman data'},
+  ],
+  'Selesai': [
+    {l:'Permohonan Masuk',d:'Diterima',done:true},
+    {l:'Verifikasi Dokumen',d:'Terverifikasi',done:true},
+    {l:'Proses Pengolahan',d:'Selesai',done:true},
+    {l:'Persetujuan',d:'Disetujui',done:true},
+    {l:'Selesai',d:'Data telah dikirim ke pemohon',done:true},
+  ],
+  'Dibatalkan': [
+    {l:'Permohonan Masuk',d:'Diterima',done:true},
+    {l:'Verifikasi Dokumen',d:'Dokumen tidak memenuhi syarat',cancel:true},
+    {l:'Proses Pengolahan',d:'—'},{l:'Persetujuan',d:'—'},{l:'Selesai',d:'—'},
+  ],
+};
+
+function buildTracker(status, catatan) {
+  const steps = FLOW[status] || FLOW['Menunggu Verifikasi'];
+  let html = '';
+  steps.forEach((s, i) => {
+    const isLast = i === steps.length - 1;
+    let dc = 'trk-dot';
+    let di = i + 1;
+    if (s.done)   { dc += ' done';   di = '✓'; }
+    if (s.active) { dc += ' active'; di = '⟳'; }
+    if (s.cancel) { dc += ' cancel'; di = '✕'; }
+    const lc = 'trk-line' + (s.done && !isLast ? ' done' : '');
+    html += `<div class="trk-item">
+      <div class="trk-left">
+        <div class="${dc}">${di}</div>
+        ${!isLast ? `<div class="${lc}"></div>` : ''}
+      </div>
+      <div class="trk-info"><h4>${s.l}</h4><p>${s.d}</p></div>
+    </div>`;
+  });
+  document.getElementById('trackerEl').innerHTML = html;
+  const ca = document.getElementById('tr-catatan');
+  if (catatan) { ca.style.display = 'flex'; ca.textContent = '📋 Catatan admin: ' + catatan; }
+  else ca.style.display = 'none';
+}
+
+function statusClass(s) {
+  return {
+    'Menunggu Verifikasi':'b-pending','Diproses':'b-review',
+    'Disetujui':'b-approved','Dibatalkan':'b-cancelled','Selesai':'b-done'
+  }[s] || 'b-pending';
+}
+
+// ─── ARSIP ────────────────────────────────────────────
+let filterState = {q:'', status:'', keperluan:''};
+
+async function loadArsip() {
+  const url = getScriptUrl();
+  document.getElementById('arsipLoading').style.display = 'block';
+  document.getElementById('arsipContent').style.display = 'none';
+  document.getElementById('arsipError').style.display = 'none';
+
+  try {
+    if (!url) throw new Error('URL Apps Script belum dikonfigurasi.');
+    const [r1, r2] = await Promise.all([
+      fetch(url + '?action=getAll').then(r => r.json()),
+      fetch(url + '?action=getStats').then(r => r.json()),
+    ]);
+    allData = r1.data || [];
+    statsData = r2;
+    buildMetrics(r2.stats || {});
+    renderTable(allData);
+    buildKepuasan(r2.kepuasan || []);
+    document.getElementById('arsipLoading').style.display = 'none';
+    document.getElementById('arsipContent').style.display = 'block';
+  } catch(e) {
+    document.getElementById('arsipLoading').style.display = 'none';
+    document.getElementById('arsipErrMsg').textContent = e.message;
+    document.getElementById('arsipError').style.display = 'block';
+  }
+}
+
+function buildMetrics(s) {
+  document.getElementById('metricsEl').innerHTML = `
+    <div class="metric"><div class="metric-num">${s.total||0}</div><div class="metric-label">Total Permohonan</div></div>
+    <div class="metric"><div class="metric-num">${s.diproses||0}</div><div class="metric-label">Sedang Diproses</div></div>
+    <div class="metric"><div class="metric-num">${s.selesai||0}</div><div class="metric-label">Selesai</div></div>
+    <div class="metric"><div class="metric-num">${s.komersial||0}</div><div class="metric-label">Komersial</div></div>
+    <div class="metric"><div class="metric-num" style="color:var(--danger)">${s.cancelled||0}</div><div class="metric-label">Dibatalkan</div></div>
+  `;
+}
+
+function applyFilter() {
+  filterState.q         = document.getElementById('srchQ').value.toLowerCase();
+  filterState.status    = document.getElementById('srchStatus').value;
+  filterState.keperluan = document.getElementById('srchKeperluan').value;
+  let d = allData;
+  if (filterState.q)         d = d.filter(r => (r.nama+r.id+r.jenis).toLowerCase().includes(filterState.q));
+  if (filterState.status)    d = d.filter(r => r.status === filterState.status);
+  if (filterState.keperluan) d = d.filter(r => r.keperluan === filterState.keperluan);
+  renderTable(d);
+}
+
+function renderTable(data) {
+  let html = '';
+  data.forEach(r => {
+    html += `<tr>
+      <td class="mono" style="font-size:12px;color:var(--text2)">${r.id}</td>
+      <td><div style="font-weight:500">${r.nama}</div><div style="font-size:11px;color:var(--text3)">${r.instansi||''}</div></td>
+      <td>${r.jenis||''}</td>
+      <td><span class="badge ${r.keperluan==='Komersial'?'b-commercial':'b-student'}">${r.keperluan||''}</span></td>
+      <td class="mono" style="font-size:12px">${r.tgl||''}</td>
+      <td><span class="badge ${statusClass(r.status)}">${r.status}</span></td>
+      <td><button class="btn btn-ghost" style="padding:5px 10px;font-size:12px" onclick="qTrack('${r.id}')">🔍 Lacak</button></td>
+    </tr>`;
+  });
+  document.getElementById('tblBody').innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:2rem">Tidak ada data.</td></tr>';
+}
+
+function qTrack(id) {
+  showPage('tracking');
+  document.getElementById('trackId').value = id;
+  doTrack();
+}
+
+function buildKepuasan(kepuasan) {
+  document.getElementById('totalResp').textContent = kepuasan.length;
+  const labels = ['Kemudahan Formulir','Kecepatan Layanan','Kejelasan Informasi','Kepuasan Keseluruhan'];
+  let html = '';
+  if (kepuasan.length === 0) {
+    html = '<p style="color:var(--text3);font-size:13px">Belum ada data kepuasan.</p>';
+  } else {
+    labels.forEach((lbl, i) => {
+      const avg  = kepuasan.reduce((a, r) => a + (Number(r['r'+(i+1)])||0), 0) / kepuasan.length;
+      const pct  = (avg / 5 * 100).toFixed(0);
+      const clr  = avg >= 4 ? 'var(--accent2)' : avg >= 3 ? '#F59E0B' : 'var(--danger)';
+      html += `<div class="rbar-wrap">
+        <div class="rbar-header"><span>${lbl}</span><span style="font-weight:700;font-family:'DM Mono',monospace;color:${clr}">${avg.toFixed(1)} / 5</span></div>
+        <div class="rbar-track"><div class="rbar-fill" style="width:${pct}%;background:${clr}"></div></div>
+        <div style="font-size:14px;margin-top:3px;color:#F59E0B">${'★'.repeat(Math.round(avg))}<span style="color:var(--border2)">${'★'.repeat(5-Math.round(avg))}</span></div>
+      </div>`;
+    });
+  }
+  document.getElementById('kepuasanBars').innerHTML = html;
+
+  const sarens = kepuasan.filter(k => k.saran).map(k =>
+    `<div style="padding:.75rem;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:.5rem;font-size:13px">
+      <strong>${k.nama||'Anonim'}</strong><span style="color:var(--text3);font-size:11px;margin-left:8px;font-family:'DM Mono',monospace">${k.tgl||''}</span>
+      <p style="color:var(--text2);margin-top:4px">"${k.saran}"</p>
+    </div>`
+  ).join('');
+  document.getElementById('saranList').innerHTML = sarens || '<p style="color:var(--text3);font-size:13px">Belum ada saran.</p>';
+}
+
+function switchTab(t) {
+  document.querySelectorAll('.vtab').forEach((x,i) => x.classList.toggle('active', i === (t==='list'?0:1)));
+  document.getElementById('tab-list').style.display      = t==='list' ? 'block' : 'none';
+  document.getElementById('tab-kepuasan').style.display  = t==='kepuasan' ? 'block' : 'none';
+}
+
+// ─── FALLBACK SAMPLE (sebelum script dikonfigurasi) ────
+function getSampleById(id) {
+  const samples = {
+    'PRD-2025-0001': {id:'PRD-2025-0001',nama:'Ahmad Fauzi',instansi:'USU',jenis:'Data Kependudukan',keperluan:'Non-Komersial',status:'Selesai',catatan:''},
+    'PRD-2025-0002': {id:'PRD-2025-0002',nama:'PT. Maju Bersama',instansi:'PT. Maju Bersama',jenis:'Data Geospasial',keperluan:'Komersial',status:'Diproses',catatan:''},
+    'PRD-2025-0003': {id:'PRD-2025-0003',nama:'Siti Rahayu',instansi:'BAPPEDA',jenis:'Data Ekonomi',keperluan:'Non-Komersial',status:'Menunggu Verifikasi',catatan:''},
+  };
+  return samples[id] || null;
+}
+</script>
+</body>
+</html>
